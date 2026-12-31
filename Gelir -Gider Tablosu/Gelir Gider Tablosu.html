@@ -1,0 +1,521 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gelir Gider Takip Paneli</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f3f5f9;
+    color: #222;
+    padding: 25px;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+header {
+    background: #172554;
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #cbd5e1;
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.card h3 {
+    color: #64748b;
+    font-size: 15px;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-size: 25px;
+}
+
+.income {
+    color: #16a34a;
+}
+
+.expense {
+    color: #dc2626;
+}
+
+.balance {
+    color: #2563eb;
+}
+
+.content {
+    display: grid;
+    grid-template-columns: 330px 1fr;
+    gap: 20px;
+}
+
+.panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.panel h2 {
+    margin-bottom: 20px;
+    font-size: 20px;
+}
+
+label {
+    display: block;
+    margin: 14px 0 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #dbe1ea;
+    border-radius: 7px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, select:focus {
+    border-color: #2563eb;
+}
+
+button {
+    border: none;
+    padding: 12px 18px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.add-btn {
+    width: 100%;
+    margin-top: 20px;
+    background: #2563eb;
+    color: white;
+}
+
+.add-btn:hover {
+    background: #1d4ed8;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 550px;
+}
+
+th, td {
+    padding: 14px 10px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+}
+
+th {
+    color: #64748b;
+    background: #f8fafc;
+}
+
+.type-income {
+    color: #16a34a;
+    font-weight: bold;
+}
+
+.type-expense {
+    color: #dc2626;
+    font-weight: bold;
+}
+
+.delete-btn {
+    background: #fee2e2;
+    color: #dc2626;
+    padding: 8px 10px;
+}
+
+.empty {
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px;
+}
+
+.actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.clear-btn {
+    background: #fee2e2;
+    color: #dc2626;
+}
+
+@media (max-width: 800px) {
+    .content {
+        grid-template-columns: 1fr;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
+
+    body {
+        padding: 12px;
+    }
+
+    header {
+        padding: 22px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>💰 Gelir Gider Takip Paneli</h1>
+    <p>Finansal durumunu kolayca takip et ve bütçeni yönet.</p>
+</header>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>Toplam Gelir</h3>
+        <h2 class="income" id="totalIncome">₺0,00</h2>
+    </div>
+
+    <div class="card">
+        <h3>Toplam Gider</h3>
+        <h2 class="expense" id="totalExpense">₺0,00</h2>
+    </div>
+
+    <div class="card">
+        <h3>Kalan Bakiye</h3>
+        <h2 class="balance" id="balance">₺0,00</h2>
+    </div>
+
+</div>
+
+<div class="content">
+
+    <div class="panel">
+        <h2>Yeni İşlem Ekle</h2>
+
+        <form id="transactionForm">
+
+            <label>İşlem Türü</label>
+            <select id="type" required>
+                <option value="income">Gelir</option>
+                <option value="expense">Gider</option>
+            </select>
+
+            <label>Açıklama</label>
+            <input
+                type="text"
+                id="description"
+                placeholder="Örn: Maaş, kira, alışveriş"
+                maxlength="100"
+                required
+            >
+
+            <label>Kategori</label>
+            <select id="category" required>
+                <option value="Maaş">Maaş</option>
+                <option value="Ek Gelir">Ek Gelir</option>
+                <option value="Yemek">Yemek</option>
+                <option value="Ulaşım">Ulaşım</option>
+                <option value="Kira">Kira</option>
+                <option value="Faturalar">Faturalar</option>
+                <option value="Alışveriş">Alışveriş</option>
+                <option value="Diğer">Diğer</option>
+            </select>
+
+            <label>Tutar (₺)</label>
+            <input
+                type="number"
+                id="amount"
+                placeholder="Örn: 1500"
+                min="0.01"
+                step="0.01"
+                required
+            >
+
+            <label>Tarih</label>
+            <input type="date" id="date" required>
+
+            <button type="submit" class="add-btn">
+                + İşlem Ekle
+            </button>
+
+        </form>
+    </div>
+
+    <div class="panel">
+
+        <div class="actions">
+            <h2>İşlem Geçmişi</h2>
+            <button class="clear-btn" id="clearBtn">
+                Tümünü Sil
+            </button>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tarih</th>
+                        <th>Açıklama</th>
+                        <th>Kategori</th>
+                        <th>Tür</th>
+                        <th>Tutar</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody id="transactionList">
+                    <tr>
+                        <td colspan="6" class="empty">
+                            Henüz işlem eklenmedi.
+                        </td>
+                    </tr>
+                </tbody>
+
+            </table>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+
+let transactions = [];
+
+try {
+    const saved = JSON.parse(
+        localStorage.getItem("gelirGiderTransactions")
+    );
+
+    if (Array.isArray(saved)) {
+        transactions = saved;
+    }
+} catch (error) {
+    transactions = [];
+}
+
+const form = document.getElementById("transactionForm");
+const typeInput = document.getElementById("type");
+const descriptionInput = document.getElementById("description");
+const categoryInput = document.getElementById("category");
+const amountInput = document.getElementById("amount");
+const dateInput = document.getElementById("date");
+
+dateInput.value = new Date().toLocaleDateString("en-CA");
+
+function formatMoney(amount) {
+    return new Intl.NumberFormat("tr-TR", {
+        style: "currency",
+        currency: "TRY"
+    }).format(amount);
+}
+
+function saveData() {
+    localStorage.setItem(
+        "gelirGiderTransactions",
+        JSON.stringify(transactions)
+    );
+}
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const amount = Number(amountInput.value);
+
+    if (
+        !descriptionInput.value.trim() ||
+        !Number.isFinite(amount) ||
+        amount <= 0 ||
+        !dateInput.value
+    ) {
+        alert("Lütfen tüm alanları doğru doldurun.");
+        return;
+    }
+
+    const transaction = {
+        id: Date.now().toString() + Math.random().toString(16).slice(2),
+        type: typeInput.value,
+        description: descriptionInput.value.trim(),
+        category: categoryInput.value,
+        amount: amount,
+        date: dateInput.value
+    };
+
+    transactions.push(transaction);
+
+    saveData();
+    renderTransactions();
+
+    form.reset();
+    dateInput.value = new Date().toLocaleDateString("en-CA");
+});
+
+function renderTransactions() {
+
+    const list = document.getElementById("transactionList");
+
+    let totalIncome = 0;
+    let totalExpense = 0;
+
+    list.innerHTML = "";
+
+    transactions.forEach(function(transaction) {
+
+        if (transaction.type === "income") {
+            totalIncome += transaction.amount;
+        } else {
+            totalExpense += transaction.amount;
+        }
+
+        const row = document.createElement("tr");
+
+        const values = [
+            transaction.date,
+            transaction.description,
+            transaction.category,
+            transaction.type === "income" ? "Gelir" : "Gider",
+            formatMoney(transaction.amount)
+        ];
+
+        values.forEach(function(value, index) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+
+            if (index === 3) {
+                cell.className = transaction.type === "income"
+                    ? "type-income"
+                    : "type-expense";
+            }
+
+            if (index === 4) {
+                cell.className = transaction.type === "income"
+                    ? "type-income"
+                    : "type-expense";
+            }
+
+            row.appendChild(cell);
+        });
+
+        const actionCell = document.createElement("td");
+        const deleteButton = document.createElement("button");
+
+        deleteButton.textContent = "Sil";
+        deleteButton.className = "delete-btn";
+
+        deleteButton.addEventListener("click", function() {
+            deleteTransaction(transaction.id);
+        });
+
+        actionCell.appendChild(deleteButton);
+        row.appendChild(actionCell);
+
+        list.appendChild(row);
+    });
+
+    if (transactions.length === 0) {
+        list.innerHTML = `
+            <tr>
+                <td colspan="6" class="empty">
+                    Henüz işlem eklenmedi.
+                </td>
+            </tr>
+        `;
+    }
+
+    document.getElementById("totalIncome").textContent =
+        formatMoney(totalIncome);
+
+    document.getElementById("totalExpense").textContent =
+        formatMoney(totalExpense);
+
+    document.getElementById("balance").textContent =
+        formatMoney(totalIncome - totalExpense);
+}
+
+function deleteTransaction(id) {
+
+    transactions = transactions.filter(function(transaction) {
+        return transaction.id !== id;
+    });
+
+    saveData();
+    renderTransactions();
+}
+
+document.getElementById("clearBtn").addEventListener("click", function() {
+
+    if (transactions.length === 0) {
+        return;
+    }
+
+    const confirmDelete = confirm(
+        "Bütün işlemleri silmek istediğine emin misin?"
+    );
+
+    if (confirmDelete) {
+        transactions = [];
+        saveData();
+        renderTransactions();
+    }
+});
+
+renderTransactions();
+
+</script>
+
+</body>
+</html>
